@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fil"><head><meta charset="utf-8">
+<title>Sagot ni baby</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Nunito+Sans:wght@400;700&family=Yeseva+One&display=swap">
+<style>
+:root{--plum:#2a1238;--lilac:#d8c0ee;--sun:#ffc629;--pale:#f7ecff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--plum);color:var(--pale);color-scheme:dark;font:17px/1.6 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+main{min-height:100vh;min-height:100svh;max-width:1120px;margin:auto;padding:32px max(20px,5vw);display:grid;gap:28px;align-content:center;align-items:center}
+h1{font:400 clamp(34px,5.5vw,58px)/1.08 "Yeseva One",Georgia,serif;margin:0;text-wrap:balance}
+p{margin:14px 0 0}
+button{margin-top:22px;font:700 17px/1 "Nunito Sans",system-ui,sans-serif;min-height:52px;padding:0 28px;border:0;border-radius:99px;background:var(--sun);color:var(--plum);cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:4px}
+#flower{display:block;width:min(100%,460px,46vh);margin:auto;overflow:visible}
+.b{animation:sway 5s ease-in-out infinite;transform-origin:0 0}
+@keyframes sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+.p{transform:scale(.42);opacity:.55;transition:transform 1.6s cubic-bezier(.2,.9,.3,1.2),opacity 1.2s;transform-origin:0 0}
+.open .p{transform:none;opacity:1}
+#list{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:16px}
+#list li{background:var(--lilac);color:var(--plum);border-radius:18px;padding:20px 24px;animation:in .8s both}
+#list div{font:clamp(28px,3.6vw,36px)/1.2 "Nanum Pen Script","Nunito Sans",cursive;white-space:pre-wrap;overflow-wrap:anywhere}
+#list time{display:block;margin-top:10px;font-size:14px}
+@keyframes in{from{opacity:0;transform:translateY(20px)}}
+@media(min-width:820px){main{grid-template-columns:1fr 1fr;gap:56px}.open #flower{position:sticky;top:15vh}.open main{align-items:start;align-content:start;padding-top:12vh}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<main>
+<svg id="flower" viewBox="-250 -250 500 500" aria-hidden="true"></svg>
+<div>
+<h1 id="h">Hinihintay ko ang sagot ni baby</h1>
+<p id="s" role="status">Kumokonekta...</p>
+<button id="snd">Patunugin kapag sumagot siya</button>
+<ul id="list" aria-live="polite"></ul>
+</div>
+</main>
+<script>
+{
+/* Dapat pareho ito sa TOPIC sa index.html */
+const TOPIC='mahal-8c2832f3e7ddcededd7013bf',URL_='https://ntfy.sh/'+TOPIC;
+const $=i=>document.getElementById(i);
+$('flower').innerHTML='<defs><linearGradient id="g" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#e58a0c"/><stop offset="1" stop-color="#ffd23f"/></linearGradient></defs><g class="b">'+
+ Array.from({length:12},(_,i)=>`<g transform="rotate(${i*30})"><path class="p" style="transition-delay:${i*70}ms" d="M0-60C-62-110-52-200 0-242C52-200 62-110 0-60Z" fill="url(#g)"/></g>`).join('')+
+ '<circle r="84" fill="#4a210e"/>'+Array.from({length:150},(_,i)=>{const r=78*Math.sqrt(i/150),a=i*2.39996;return`<circle cx="${(Math.cos(a)*r).toFixed(1)}" cy="${(Math.sin(a)*r).toFixed(1)}" r="3.1" fill="${r>56?'#c47a1c':'#83451a'}"/>`}).join('')+'</g>';
+
+/* naka-save sa browser na ito, para hindi mawala kahit burahin na ng ntfy ang kopya nila */
+let all=[];try{all=JSON.parse(localStorage.getItem('sagot'))||[]}catch{}
+function draw(){
+  if(!all.length)return;
+  document.body.classList.add('open');
+  $('h').textContent='Sumagot na si baby';document.title='('+all.length+') Sumagot na si baby';
+  $('list').replaceChildren(...all.slice().sort((a,b)=>b.time-a.time).map(m=>{
+    const li=document.createElement('li'),d=document.createElement('div'),t=document.createElement('time');
+    d.textContent=m.message;t.textContent=new Date(m.time*1000).toLocaleString('en-PH',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit'});
+    li.append(d,t);return li}));
+}
+function add(m){
+  if(!m||m.event!='message'||!m.message||all.some(x=>x.id==m.id))return;
+  all.push({id:m.id,time:m.time,message:m.message});
+  try{localStorage.setItem('sagot',JSON.stringify(all))}catch{}
+  draw();chime();
+}
+let ac;
+function chime(){if(!ac)return;[72,76,79,84].forEach((n,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.18;
+  o.frequency.value=440*2**((n-69)/12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.25,t+.01);g.gain.exponentialRampToValueAtTime(.0005,t+1.6);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1.6)})}
+$('snd').onclick=()=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();chime();$('snd').textContent='Naka-on ang tunog'};
+
+const ok=()=>$('s').textContent='Nakakonekta. Iwan mo lang bukas ang page na ito.';
+const bad=()=>$('s').textContent='Walang koneksyon. Susubukan ulit...';
+async function check(){ // kunin ang mga dumating habang sarado ang page
+  try{const r=await fetch(URL_+'/json?poll=1&since=all',{cache:'no-store'});if(!r.ok)throw 0;
+    for(const l of(await r.text()).split('\n'))if(l.trim())try{add(JSON.parse(l))}catch{}
+    ok()}catch{bad()}
+}
+let es;
+function live(){es?.close();es=new EventSource(URL_+'/sse');es.onopen=ok;es.onmessage=e=>{try{add(JSON.parse(e.data))}catch{}}}
+draw();check();live();
+setInterval(()=>{check();if(es.readyState==2)live()},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){check();if(es.readyState==2)live()}});
+}
+</script></body></html>
