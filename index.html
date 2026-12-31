@@ -123,6 +123,25 @@ canvas{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;pointer
 <p class="love">Kaya mahal, I love you so much, and I miss you every single day.</p>
 <p class="sig">Happy New Year, baby! Always yours. ❤️</p>
 <button id="boom">Magpaputok ng fireworks</button>
+<style>
+#reply{margin:72px auto 0;max-width:600px;padding:30px clamp(18px,4vw,36px) 32px;background:var(--lilac);color:var(--plum);border-radius:22px;text-align:left}
+#reply h2{font-size:clamp(28px,4.4vw,40px)}
+#reply p{margin:10px 0 16px}
+#reply textarea{display:block;width:100%;min-height:170px;padding:16px 18px;border:2px solid #2a123855;border-radius:14px;background:#fff;color:var(--plum);font:18px/1.55 "Nunito Sans",system-ui,sans-serif;resize:vertical;color-scheme:light}
+#reply textarea:focus{outline:3px solid var(--plum);outline-offset:2px}
+#reply button{width:100%;margin-top:14px;background:var(--plum);color:var(--sun)}
+#reply button:disabled{opacity:.6;cursor:default}
+#reply #copy{background:none;color:var(--plum);border:2px solid var(--plum)}
+#reply #rs{margin:14px 0 0;font-weight:700}#reply #rs:empty{display:none}
+</style>
+<form id="reply">
+<h2><label for="msg">Ikaw naman, baby</label></h2>
+<p>Isulat mo dito ang gusto mong sabihin sa'kin. Hinihintay ko ang sagot mo.</p>
+<textarea id="msg" maxlength="1200" placeholder="Mahal..." required></textarea>
+<button id="send">Ipadala sa'kin</button>
+<p id="rs" role="status"></p>
+<button id="copy" type="button" hidden>Kopyahin ang message</button>
+</form>
 </div></section>
 
 <script>
@@ -373,5 +392,30 @@ tick();setInterval(tick,500);
 $('boom').onclick=()=>show(16);
 let seen=false;
 const io=new IntersectionObserver(e=>{if(e[0].isIntersecting&&!seen){seen=true;show(9)}},{threshold:.3});io.observe(end);
+
+/* ---------- sagot ni baby ----------
+   Dumadaan sa ntfy.sh (libre, walang account). Dapat pareho ang TOPIC dito at sa hintay.html. */
+const TOPIC='mahal-8c2832f3e7ddcededd7013bf';
+const msg=$('msg'),rs=$('rs'),send=$('send'),copy=$('copy');
+const keep=v=>{try{v===undefined?msg.value=localStorage.getItem('draft')||'':localStorage.setItem('draft',v)}catch{}};
+keep();msg.oninput=()=>keep(msg.value);
+$('reply').onsubmit=async e=>{
+  e.preventDefault();
+  const t=msg.value.trim();if(!t||send.disabled)return;
+  if(new TextEncoder().encode(t).length>3900){rs.textContent='Medyo mahaba, baby. Hatiin mo sa dalawang message.';return}
+  send.disabled=true;copy.hidden=true;send.textContent='Ipinapadala...';rs.textContent='';
+  const ab=new AbortController(),to=setTimeout(()=>ab.abort(),15000);
+  try{
+    const r=await fetch('https://ntfy.sh/'+TOPIC,{method:'POST',body:t,signal:ab.signal});
+    if(!r.ok)throw 0;
+    msg.value='';keep('');
+    rs.textContent='Naipadala na. Salamat, mahal ko. Puwede ka pang magpadala ng isa pa.';
+    if(!still)for(let i=0;i<6;i++)setTimeout(()=>rocket(undefined,undefined,0),i*260);
+  }catch{
+    rs.textContent='Hindi naipadala. Nandito pa ang sinulat mo. Subukan mo ulit, o kopyahin mo at i-chat sa\'kin.';copy.hidden=false;
+  }
+  clearTimeout(to);send.disabled=false;send.textContent='Ipadala sa\'kin';
+};
+copy.onclick=async()=>{try{await navigator.clipboard.writeText(msg.value);copy.textContent='Nakopya na'}catch{msg.select()}};
 }
 </script></body></html>
